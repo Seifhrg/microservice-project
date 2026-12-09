@@ -1,0 +1,105 @@
+# =============================================================
+# docker-compose.yml
+# Lance toute l'architecture avec une seule commande :
+#     docker compose up -d --build
+#
+# Ordre de démarrage :
+#   1. eureka-server
+#   2. ms-student-service-1, ms-student-service-2 et ms-reservation-service
+#   3. api-gateway
+#
+# Tous les conteneurs sont sur le même réseau (ms-network).
+# Ils se joignent par leur nom de conteneur et plus par localhost.
+# =============================================================
+
+services:
+
+  # ---------- 1. Eureka Server (port 8761) ----------
+  eureka-server:
+    build: ./eurekaServer            # dossier qui contient le Dockerfile
+    image: eureka-server             # nom de l'image construite
+    container_name: eureka-server    # nom du conteneur, utilisé par les autres services
+    hostname: eureka-server
+    ports:
+      - "8761:8761"                  # port du PC : port du conteneur
+    networks:
+      - ms-network
+    # Vérifie qu'Eureka répond vraiment avant de lancer les autres services
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8761/actuator/health"]
+      interval: 10s
+      retries: 12
+
+  # ---------- 2. ms-student-service, instance 1 (port 8081) ----------
+  ms-student-service-1:
+    build: ./firstms
+    image: ms-student-service        # même image pour les 2 instances
+    container_name: ms-student-service-1
+    hostname: ms-student-service-1
+    environment:
+      SERVER_PORT: 8081              # port de cette instance
+    ports:
+      - "8081:8081"
+    networks:
+      - ms-network
+    depends_on:
+      eureka-server:
+        condition: service_healthy   # attend qu'Eureka soit prêt
+
+  # ---------- 3. ms-student-service, instance 2 (port 8082) ----------
+  ms-student-service-2:
+    build: ./firstms
+    image: ms-student-service        # même image, seul le port change
+    container_name: ms-student-service-2
+    hostname: ms-student-service-2
+    environment:
+      SERVER_PORT: 8082              # port de cette instance
+    ports:
+      - "8082:8082"
+    networks:
+      - ms-network
+    depends_on:
+      eureka-server:
+        condition: service_healthy
+
+  # ---------- 4. ms-reservation-service (port 8084) ----------
+  # Il appelle ms-student-service avec OpenFeign
+  ms-reservation-service:
+    build: ./gestion-reservation
+    image: ms-reservation-service
+    container_name: ms-reservation-service
+    hostname: ms-reservation-service
+    ports:
+      - "8084:8084"
+    networks:
+      - ms-network
+    depends_on:
+      eureka-server:
+        condition: service_healthy
+
+  # ---------- 5. API Gateway (port 9000) ----------
+  # Point d'entrée unique, démarre en dernier
+  api-gateway:
+    build: ./gateway
+    image: api-gateway
+    container_name: api-gateway
+    hostname: api-gateway
+    ports:
+      - "9000:9000"
+    networks:
+      - ms-network
+    depends_on:
+      eureka-server:
+        condition: service_healthy
+      ms-student-service-1:
+        condition: service_started
+      ms-student-service-2:
+        condition: service_started
+      ms-reservation-service:
+        condition: service_started
+
+# Réseau commun à tous les conteneurs
+# Docker y fournit un DNS : chaque conteneur est joignable par son nom
+networks:
+  ms-network:
+    driver: bridge

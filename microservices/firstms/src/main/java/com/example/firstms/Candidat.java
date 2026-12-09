@@ -15,18 +15,18 @@ public class Candidat {
     private String prenom;
     private String adresse;
 
-    // Empty constructor: JPA needs it to rebuild a Candidat from the database
+    // Constructeur vide : JPA en a besoin pour recréer un Candidat depuis la base
     public Candidat() {
     }
 
-    // Our constructor: used to create test candidates in the main class
+    // Notre constructeur : sert à créer les candidats de test dans la classe principale
     public Candidat(String nom, String prenom, String adresse) {
         this.nom = nom;
         this.prenom = prenom;
         this.adresse = adresse;
     }
 
-    // Getters and setters: Spring uses them to read and write the fields (and to make the JSON)
+    // Getters et setters : Spring les utilise pour lire et écrire les champs (et produire le JSON)
     public Integer getId() { return id; }
     public void setId(Integer id) { this.id = id; }
 
@@ -39,7 +39,7 @@ public class Candidat {
     public String getAdresse() { return adresse; }
     public void setAdresse(String adresse) { this.adresse = adresse; }
 
-    // toString: makes the candidate readable when printed in the console
+    // toString : rend le candidat lisible quand on l'affiche dans la console
     @Override
     public String toString() {
         return "Candidat{id=" + id + ", nom=" + nom + ", prenom=" + prenom + ", adresse=" + adresse + "}";

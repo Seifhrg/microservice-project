@@ -13,7 +13,7 @@ public class ReservationController {
 
     private final ReservationService reservationService;
 
-    // Replaces Lombok's @RequiredArgsConstructor
+    // Remplace @RequiredArgsConstructor de Lombok
     public ReservationController(ReservationService reservationService) {
         this.reservationService = reservationService;
     }

@@ -11,14 +11,14 @@ public class ReservationService {
     private final StudentClient studentClient;
     private final ReservationRepo reservationRepo;
 
-    // Replaces Lombok's @RequiredArgsConstructor: Spring injects both here
+    // Remplace @RequiredArgsConstructor de Lombok : Spring injecte les deux ici
     public ReservationService(StudentClient studentClient, ReservationRepo reservationRepo) {
         this.studentClient = studentClient;
         this.reservationRepo = reservationRepo;
     }
 
     public Reservation createReservation(Long studentId, String yearUniv, LocalDate startDate, LocalDate endDate) {
-        // 1. Check that the student exists, through Feign
+        // 1. Vérifier que l'étudiant existe, grâce à Feign
         Student student;
         try {
             student = studentClient.getStudentById(studentId);
@@ -27,10 +27,10 @@ public class ReservationService {
         }
         System.out.println("Student recu du MS candidat : " + student);
 
-        // 2. Build the reservation
+        // 2. Construire la réservation
         Reservation res = new Reservation(startDate, endDate, true, studentId);
 
-        // 3. Save it
+        // 3. L'enregistrer
         return reservationRepo.save(res);
     }
 }
